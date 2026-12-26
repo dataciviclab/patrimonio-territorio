@@ -45,11 +45,6 @@ def query_detenzioni(sql: str, year: int = DEFAULT_YEAR):
 
 
 @st.cache_data(ttl=3600, show_spinner=False)
-def query_enti(sql: str, year: int = DEFAULT_YEAR):
-    return _query_clean(SLUG_ENTI, sql, [year], prefix=PREFIX)
-
-
-@st.cache_data(ttl=3600, show_spinner=False)
 def load_mart(slug: str, table: str, year: int = DEFAULT_YEAR):
     return _load_mart_table(slug, table, year, prefix=PREFIX)
 
