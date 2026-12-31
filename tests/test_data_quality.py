@@ -140,13 +140,33 @@ def test_preprocess_detenzioni_conta_righe_e_file(
 def test_preprocess_detenzioni_fallisce_se_manca_un_file(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    preprocess, _ = _run_detenzioni_preprocess(
+    preprocess, output = _run_detenzioni_preprocess(
         tmp_path, monkeypatch, ["Det_A", "Det_B"], failing={"Det_B.zip"}
     )
+    output.write_text("contenuto precedente", encoding="utf-8")
     with pytest.raises(SystemExit) as excinfo:
         preprocess.main()
     assert excinfo.value.code == 1
     assert "FATAL: processati 1/2 file" in capsys.readouterr().err
+    # Scrittura atomica: il file precedente resta intatto e non trapela il temp.
+    assert output.read_text(encoding="utf-8") == "contenuto precedente"
+    assert list(tmp_path.glob(".*.tmp")) == []
+
+
+@pytest.mark.regression
+def test_preprocess_detenzioni_riscarica_cache_corrotta(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    preprocess, output = _run_detenzioni_preprocess(tmp_path, monkeypatch, ["Det_A"])
+    cache_dir = tmp_path / "cache"
+    cache_dir.mkdir()
+    (cache_dir / "Det_A.zip").write_bytes(b"non uno zip")
+    preprocess.main()
+    captured = capsys.readouterr()
+    assert "cache corrotta Det_A.zip" in captured.err
+    assert "Fatto: 2 righe scritte" in captured.err
+    assert output.exists()
+    assert zipfile.is_zipfile(cache_dir / "Det_A.zip")
 
 
 @pytest.mark.pure_unit
