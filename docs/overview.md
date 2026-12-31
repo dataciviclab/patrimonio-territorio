@@ -5,8 +5,8 @@ pubblici delle pubbliche amministrazioni (snapshot 2023):
 
 | Dataset | Grano | Anno | Clean | Mart |
 |---|---|---|---:|---|
-| `mef_patrimonio_immobili` | dichiarazione immobile (record-level) | 2023 | 3.257.044 | `mart_regioni`, `mart_province` |
-| `mef_patrimonio_detenzioni` | detenzione a favore di terzi | 2023 | 564.003 | `mart_tipo_detenzione` |
+| `mef_patrimonio_immobili` | dichiarazione immobile (record-level) | 2023 | 3.257.044 | `mart_regioni`, `mart_province`, `mart_sintesi`, `mart_utilizzo`, `mart_tipologia`, `mart_comuni` |
+| `mef_patrimonio_detenzioni` | detenzione a favore di terzi | 2023 | 564.003 | `mart_tipo_detenzione`, `mart_finalita` |
 | `mef_patrimonio_enti` | ente/amministrazione | 2023 | 11.326 | `mart_adempimento` |
 
 ## Chiavi e grano
