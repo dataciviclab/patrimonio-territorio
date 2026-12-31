@@ -65,5 +65,10 @@ Grano: ente (`amministrazione_codice_fiscale` univoco).
 |---|---|---|
 | `mef_patrimonio_immobili__mart_regioni` | `(anno, regione_bene)` | `totale`, `utilizzati`, `non_utilizzati`, `inutilizzabili`, `in_ristrutturazione`, `pct_inutilizzati`, `superficie_totale_mq`, `superficie_inutilizzata_mq`, `demanio`, `patrimonio_indisponibile`, `patrimonio_disponibile`, `vincolati` |
 | `mef_patrimonio_immobili__mart_province` | `(anno, regione_bene, provincia_bene)` | `totale`, `non_utilizzati`, `pct_inutilizzati`, `superficie_totale_mq`, `vincolati` |
+| `mef_patrimonio_immobili__mart_sintesi` | `(anno)` | `totale`, `non_utilizzati`, `inutilizzabili`, `utilizzati`, `superficie_totale_mq` (KPI nazionali) |
+| `mef_patrimonio_immobili__mart_utilizzo` | `(anno, stato)` | `n`; `stato = COALESCE(utilizzo_bene, 'Non specificato')` |
+| `mef_patrimonio_immobili__mart_tipologia` | `(anno, tipologia_bene)` | `n`; solo `tipologia_bene IS NOT NULL` |
+| `mef_patrimonio_immobili__mart_comuni` | `(anno, regione_bene, provincia_bene, comune_bene)` | `lat`, `lon` (media record), `totale`, `non_utilizzati`, `inutilizzabili`, `pct_inutilizzati`, `superficie_totale_mq`, `vincolati`, `tipologia_top`; la dashboard aggiunge `sup_kmq` |
 | `mef_patrimonio_detenzioni__mart_tipo_detenzione` | `(anno, tipo_detenzione_terzi)` | `n`, `canone_totale`, `canone_medio`, `con_canone`, `riceventi_pa`, `riceventi_non_pa` |
+| `mef_patrimonio_detenzioni__mart_finalita` | `(anno, finalita)` | `n`, `canone_totale`; `finalita = COALESCE(finalita_pf, 'Non specificata')` |
 | `mef_patrimonio_enti__mart_adempimento` | `(anno, regione)` | `totale_enti`, `obbligo_sì_invio_sì`, `obbligo_sì_invio_no`, `senza_obbligo`, `pct_adempimento`, `totale_beni_proprieta`, `totale_beni_detenzione` |

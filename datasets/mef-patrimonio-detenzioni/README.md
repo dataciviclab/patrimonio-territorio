@@ -45,4 +45,5 @@ righe; se manca uno ZIP il run fallisce (`FATAL`).
 ## Output pipeline
 
 - clean: `out/data/clean/mef_patrimonio_detenzioni/2023/mef_patrimonio_detenzioni_2023_clean.parquet`
-- mart: `mart_tipo_detenzione` (5 righe: tipo × conteggi/canoni/soggetti PA)
+- mart: `mart_tipo_detenzione` (5 righe: tipo × conteggi/canoni/soggetti PA),
+  `mart_finalita` (7 righe: finalità × conteggi/canoni, include `Non specificata`)

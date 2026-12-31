@@ -204,8 +204,5 @@ def test_dashboard_sql_helpers_quote_e_filtrano() -> None:
         assert (
             con.execute(f"SELECT COUNT(*) FROM immobili WHERE {where_filters}").fetchone()[0] == 1
         )
-
-        where_region = helpers.where_mappa_comuni("VALLE D'AOSTA")
-        assert "regione_bene = 'VALLE D''AOSTA'" in where_region
     finally:
         con.close()

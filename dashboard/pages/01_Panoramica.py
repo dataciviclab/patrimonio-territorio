@@ -33,7 +33,7 @@ row = df_kpi.iloc[0]
 totale = int(row["totale"])
 non_util = int(row["non_utilizzati"])
 util = int(row["utilizzati"])
-sup_tot = float(row["superficie_totale"])
+sup_tot = float(row["superficie_totale_mq"])
 
 det_n = int(df_det.iloc[0]["totale"]) if df_det is not None and not df_det.empty else 0
 det_canoni = (

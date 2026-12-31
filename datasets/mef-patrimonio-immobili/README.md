@@ -51,4 +51,5 @@ normalizza i nomi file (spazi→trattini, apostrofi→underscore), poi unisce in
 ## Output pipeline
 
 - clean: `out/data/clean/mef_patrimonio_immobili/2023/mef_patrimonio_immobili_2023_clean.parquet`
-- mart: `mart_regioni` (20 righe), `mart_province` (107 righe)
+- mart: `mart_regioni` (20), `mart_province` (107), `mart_sintesi` (1),
+  `mart_utilizzo` (5), `mart_tipologia` (33), `mart_comuni` (7.873)

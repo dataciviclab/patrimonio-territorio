@@ -42,11 +42,3 @@ def where_immobili_comune(
     if filtro_util:
         clauses.append(_in_clause("utilizzo_bene", filtro_util))
     return " AND ".join(clauses)
-
-
-def where_mappa_comuni(regione: str | None = None) -> str:
-    """WHERE per l'elenco comuni della mappa (solo righe georeferenziate)."""
-    clauses = ["latitudine IS NOT NULL", "longitudine IS NOT NULL"]
-    if regione:
-        clauses.append(f"regione_bene = {sql_literal(regione)}")
-    return " AND ".join(clauses)

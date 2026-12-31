@@ -34,6 +34,16 @@ terzi`, `ui data parzialmente a terzi`: un precedente `'Si'` senza accento
 rendeva tutti i valori FALSE. Il test `tests/test_data_quality.py` protegge
 la decodifica.
 
+## Mart
+
+- `mart_regioni` (20 righe), `mart_province` (107), `mart_sintesi` (1: KPI
+  nazionali con superficie globale 36.067.617.290 mq), `mart_utilizzo` (5:
+  include `Non specificato` 802.045), `mart_tipologia` (33: esclude 20 righe
+  con tipologia NULL), `mart_comuni` (7.873: comune × provincia × regione,
+  7 omonimi separati per provincia, coordinate medie non pesate, PK composita).
+- `mappa_comuni` della dashboard legge `mart_comuni` e calcola `sup_kmq`;
+  `immobili_comune`/`kpi_comune` restano lookup record-level sul clean.
+
 ## Georeferenziazione e superficie
 
 - Latitudine/longitudine non nulle: 3.257.042 / 3.257.044 (2 righe null);

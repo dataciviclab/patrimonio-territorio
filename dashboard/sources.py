@@ -6,6 +6,7 @@ Auto-detect locale/GCS: in locale legge da out/, su GCS da gs://.
 
 from __future__ import annotations
 
+import pandas as pd
 import streamlit as st
 from lab_connectors.duckdb.queries import (
     load_mart_table as _load_mart_table,
@@ -19,7 +20,7 @@ from lab_connectors.formatters import (
 from lab_connectors.formatters import (
     fmt_num as _fmt_num,
 )
-from sql_helpers import where_immobili_comune, where_mappa_comuni
+from sql_helpers import where_immobili_comune
 
 # ── Costanti dominio ─────────────────────────────────────────────────────────
 
@@ -35,14 +36,10 @@ SLUG_ENTI = "mef_patrimonio_enti"
 
 # ── Cached wrappers ──────────────────────────────────────────────────────────
 
+
 @st.cache_data(ttl=3600, show_spinner=False)
 def query_immobili(sql: str, year: int = DEFAULT_YEAR):
     return _query_clean(SLUG_IMMOBILI, sql, [year], prefix=PREFIX)
-
-
-@st.cache_data(ttl=3600, show_spinner=False)
-def query_detenzioni(sql: str, year: int = DEFAULT_YEAR):
-    return _query_clean(SLUG_DETENZIONI, sql, [year], prefix=PREFIX)
 
 
 @st.cache_data(ttl=3600, show_spinner=False)
@@ -52,34 +49,21 @@ def load_mart(slug: str, table: str, year: int = DEFAULT_YEAR):
 
 # ── Funzioni di dominio (cachate) ────────────────────────────────────────────
 
+
 @st.cache_data(ttl=3600, show_spinner=False)
 def kpi_immobili():
-    return query_immobili("""
-        SELECT
-            COUNT(*) AS totale,
-            COUNT(CASE WHEN utilizzo_bene = 'Non utilizzato' THEN 1 END) AS non_utilizzati,
-            COUNT(CASE WHEN utilizzo_bene = 'Inutilizzabile' THEN 1 END) AS inutilizzabili,
-            COUNT(CASE WHEN utilizzo_bene = 'Utilizzato direttamente' THEN 1 END) AS utilizzati,
-            ROUND(SUM(COALESCE(superficie_riferimento_mq, 0)), 0) AS superficie_totale
-        FROM clean_input
-    """)
+    return load_mart(SLUG_IMMOBILI, "mart_sintesi")
 
 
 @st.cache_data(ttl=3600, show_spinner=False)
 def distribuzione_utilizzo():
-    return query_immobili("""
-        SELECT COALESCE(utilizzo_bene, 'Non specificato') AS stato, COUNT(*) AS n
-        FROM clean_input GROUP BY stato ORDER BY n DESC
-    """)
+    return load_mart(SLUG_IMMOBILI, "mart_utilizzo")[["stato", "n"]]
 
 
 @st.cache_data(ttl=3600, show_spinner=False)
 def distribuzione_tipologia():
-    return query_immobili("""
-        SELECT tipologia_bene, COUNT(*) AS n FROM clean_input
-        WHERE tipologia_bene IS NOT NULL
-        GROUP BY tipologia_bene ORDER BY n DESC LIMIT 12
-    """)
+    df = load_mart(SLUG_IMMOBILI, "mart_tipologia")
+    return df[["tipologia_bene", "n"]].head(12)
 
 
 @st.cache_data(ttl=3600, show_spinner=False)
@@ -89,23 +73,11 @@ def regioni_inutilizzati():
 
 @st.cache_data(ttl=3600, show_spinner=False)
 def mappa_comuni(regione: str | None = None):
-    where_sql = where_mappa_comuni(regione)
-    return query_immobili(f"""
-        SELECT comune_bene, regione_bene, provincia_bene,
-            ROUND(AVG(latitudine), 5) AS lat, ROUND(AVG(longitudine), 5) AS lon,
-            COUNT(*) AS totale,
-            COUNT(CASE WHEN utilizzo_bene = 'Non utilizzato' THEN 1 END) AS non_utilizzati,
-            ROUND(
-                100.0 * COUNT(CASE WHEN utilizzo_bene = 'Non utilizzato' THEN 1 END)
-                / COUNT(*),
-                1
-            ) AS pct_inutilizzati,
-            ROUND(SUM(COALESCE(superficie_riferimento_mq, 0)) / 1000000, 2) AS sup_kmq,
-            COUNT(CASE WHEN vincoli != 'Nessuno' AND vincoli IS NOT NULL THEN 1 END) AS vincolati,
-            MODE() WITHIN GROUP (ORDER BY tipologia_bene) AS tipologia_top
-        FROM clean_input WHERE {where_sql}
-        GROUP BY comune_bene, regione_bene, provincia_bene
-    """)
+    df = load_mart(SLUG_IMMOBILI, "mart_comuni").copy()
+    if regione:
+        df = df[df["regione_bene"] == regione]
+    df["sup_kmq"] = (df["superficie_totale_mq"] / 1_000_000).round(2)
+    return df
 
 
 @st.cache_data(ttl=3600, show_spinner=False)
@@ -116,9 +88,7 @@ def immobili_comune(
     filtro_tipo: tuple = (),
     filtro_util: tuple = (),
 ):
-    where_sql = where_immobili_comune(
-        comune, provincia, regione, filtro_tipo, filtro_util
-    )
+    where_sql = where_immobili_comune(comune, provincia, regione, filtro_tipo, filtro_util)
     return query_immobili(f"""
         SELECT latitudine AS lat, longitudine AS lon,
             id_bene, tipologia_bene, utilizzo_bene, vincoli,
@@ -157,13 +127,21 @@ def kpi_comune(
 
 @st.cache_data(ttl=3600, show_spinner=False)
 def kpi_detenzioni():
-    return query_detenzioni("""
-        SELECT COUNT(*) AS totale,
-            COUNT(CASE WHEN canone_annuale > 0 THEN 1 END) AS con_canone,
-            ROUND(SUM(COALESCE(canone_annuale, 0)), 0) AS totale_canoni,
-            ROUND(AVG(CASE WHEN canone_annuale > 0 THEN canone_annuale END), 0) AS media_canone
-        FROM clean_input
-    """)
+    df_tipo = load_mart(SLUG_DETENZIONI, "mart_tipo_detenzione")
+    totale = int(df_tipo["n"].sum())
+    con_canone = int(df_tipo["con_canone"].sum())
+    totale_canoni = round(float(df_tipo["canone_totale"].sum()), 0)
+    media_canone = round(totale_canoni / con_canone, 0) if con_canone else None
+    return pd.DataFrame(
+        [
+            {
+                "totale": totale,
+                "con_canone": con_canone,
+                "totale_canoni": totale_canoni,
+                "media_canone": media_canone,
+            }
+        ]
+    )
 
 
 @st.cache_data(ttl=3600, show_spinner=False)
@@ -173,39 +151,22 @@ def detenzioni_per_tipo():
 
 @st.cache_data(ttl=3600, show_spinner=False)
 def detenzioni_per_finalita():
-    return query_detenzioni("""
-        SELECT COALESCE(finalita_pf, 'Non specificata') AS finalita,
-            COUNT(*) AS n, ROUND(SUM(canone_annuale), 0) AS canone_totale
-        FROM clean_input GROUP BY finalita ORDER BY n DESC
-    """)
+    return load_mart(SLUG_DETENZIONI, "mart_finalita")[["finalita", "n", "canone_totale"]]
 
 
 @st.cache_data(ttl=3600, show_spinner=False)
 def detenzioni_soggetti():
-    return query_detenzioni("""
-        SELECT CASE WHEN soggetto_ricevente_pa THEN 'PA' ELSE 'Non-PA' END AS tipo_pa,
-            COUNT(*) AS n FROM clean_input GROUP BY tipo_pa
-    """)
-
-
-@st.cache_data(ttl=3600, show_spinner=False)
-def distribuzione_vincoli():
-    return query_immobili("""
-        SELECT vincoli, COUNT(*) AS n FROM clean_input
-        WHERE vincoli IS NOT NULL GROUP BY vincoli ORDER BY n DESC
-    """)
-
-
-@st.cache_data(ttl=3600, show_spinner=False)
-def distribuzione_natura():
-    return query_immobili("""
-        SELECT natura_giuridica_bene, COUNT(*) AS n FROM clean_input
-        WHERE natura_giuridica_bene IS NOT NULL
-        GROUP BY natura_giuridica_bene ORDER BY n DESC
-    """)
+    df_tipo = load_mart(SLUG_DETENZIONI, "mart_tipo_detenzione")
+    return pd.DataFrame(
+        [
+            {"tipo_pa": "PA", "n": int(df_tipo["riceventi_pa"].sum())},
+            {"tipo_pa": "Non-PA", "n": int(df_tipo["riceventi_non_pa"].sum())},
+        ]
+    )
 
 
 # ── Formattazione ────────────────────────────────────────────────────────────
+
 
 def fmt_num(val):
     """Numero con separatori italiani (formatter canonico del Lab)."""

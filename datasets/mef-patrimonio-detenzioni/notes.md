@@ -30,6 +30,13 @@ extra; il clean non dichiara `primary_key`. Non usare join 1:1 su
 `0019-01-01`, 209 con `1922-03-25`, 23 con `1901-01-01`. `TRY_CAST` conserva
 questi valori; vanno trattati come caveat di fonte, non corretti a mano.
 
+## Mart MART-first
+
+- `mart_finalita` (7 righe): `finalita = COALESCE(finalita_pf, 'Non specificata')`,
+  `n`, `canone_totale`; `Non specificata` 305.835 righe / €1.475.124.169.
+- `kpi_detenzioni` e `detenzioni_soggetti` in dashboard derivano da
+  `mart_tipo_detenzione` (somme, media pesata `SUM(canone_totale)/SUM(con_canone)`).
+
 ## Guardia preprocess
 
 Il preprocess conta `total_ok` per file riuscito e `rows_this` per riga; con

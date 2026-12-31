@@ -76,3 +76,23 @@
   git e bug SQL. I fix D-003/D-006/D-007 hanno ora test e gate CI.
 - impatto: dipendenza dashboard `lab-connectors[duckdb]~=0.22.0` (PyPI);
   il prefisso GCS resta `patrimonio_territorio` (D-005).
+
+## D-009 — MART-first su panoramica, detenzioni e mappa comuni
+
+- decisione: aggiungere 4 MART core (`mart_sintesi`, `mart_utilizzo`,
+  `mart_tipologia`, `mart_finalita`) + `mart_comuni`; `01_Panoramica`,
+  `04_Detenzioni` e `mappa_comuni` leggono solo MART; `02_Mappa` resta l'unica
+  pagina record-level (`immobili_comune`/`kpi_comune`).
+- motivo: `01`/`04` facevano query clean per KPI e distribuzioni; `mappa_comuni`
+  scansionava 3,25M record solo per popolare le selectbox. Con i MART:
+  `kpi_immobili` = `mart_sintesi` (superficie globale esatta, evita i 2 m² di
+  arrotondamento della somma regionale); `mart_utilizzo` copre `Non specificato`
+  (802.045 beni); `mart_tipologia` 33 tipologie non nulle; `mart_comuni` 7.873
+  righe (7 omonimi separati per provincia, PK composita); `mart_finalita` 7
+  finalità (inclusa `Non specificata`, 305.835 detenzioni). `kpi_detenzioni` e
+  `detenzioni_soggetti` si derivano da `mart_tipo_detenzione` (media pesata
+  `SUM(canone_totale)/SUM(con_canone)`), senza nuovo MART.
+- impatto: rimossi `query_detenzioni`, `distribuzione_vincoli`,
+  `distribuzione_natura`, `where_mappa_comuni`; dashboard testata su MART
+  sintetici e su out locale; `mart_adempimento` resta disponibile ma non usato
+  da una pagina.
