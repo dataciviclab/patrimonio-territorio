@@ -17,7 +17,7 @@ from sources import (
 st.title("🏛️ Patrimonio Pubblico Italia")
 st.markdown(
     "Il censimento immobiliare delle PA italiane: **3,25 milioni di beni**, "
-    "100% georeferenziati. Quanto è utilizzato, quanto è abbandonato?"
+    "quasi tutti georeferenziati. Quanto è utilizzato, quanto è abbandonato?"
 )
 
 # ── KPI ──────────────────────────────────────────────────────────────────────

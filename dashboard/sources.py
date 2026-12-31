@@ -19,6 +19,7 @@ from lab_connectors.formatters import (
 from lab_connectors.formatters import (
     fmt_num as _fmt_num,
 )
+from sql_helpers import where_immobili_comune, where_mappa_comuni
 
 # ── Costanti dominio ─────────────────────────────────────────────────────────
 
@@ -87,10 +88,8 @@ def regioni_inutilizzati():
 
 
 @st.cache_data(ttl=3600, show_spinner=False)
-def mappa_comuni(regione: str = None):
-    where = "WHERE latitudine IS NOT NULL AND longitudine IS NOT NULL"
-    if regione:
-        where += f" AND regione_bene = '{regione}'"
+def mappa_comuni(regione: str | None = None):
+    where_sql = where_mappa_comuni(regione)
     return query_immobili(f"""
         SELECT comune_bene, regione_bene, provincia_bene,
             ROUND(AVG(latitudine), 5) AS lat, ROUND(AVG(longitudine), 5) AS lon,
@@ -99,12 +98,12 @@ def mappa_comuni(regione: str = None):
             ROUND(
                 100.0 * COUNT(CASE WHEN utilizzo_bene = 'Non utilizzato' THEN 1 END)
                 / COUNT(*),
-                1,
+                1
             ) AS pct_inutilizzati,
-            ROUND(SUM(COALESCE(superficie_riferimento_mq, 0)) / 1000, 0) AS sup_kmq,
+            ROUND(SUM(COALESCE(superficie_riferimento_mq, 0)) / 1000000, 2) AS sup_kmq,
             COUNT(CASE WHEN vincoli != 'Nessuno' AND vincoli IS NOT NULL THEN 1 END) AS vincolati,
             MODE() WITHIN GROUP (ORDER BY tipologia_bene) AS tipologia_top
-        FROM clean_input {where}
+        FROM clean_input WHERE {where_sql}
         GROUP BY comune_bene, regione_bene, provincia_bene
     """)
 
@@ -117,14 +116,9 @@ def immobili_comune(
     filtro_tipo: tuple = (),
     filtro_util: tuple = (),
 ):
-    where = [f"comune_bene = '{comune}'", "latitudine IS NOT NULL"]
-    if filtro_tipo:
-        placeholders = ", ".join(f"'{t}'" for t in filtro_tipo)
-        where.append(f"tipologia_bene IN ({placeholders})")
-    if filtro_util:
-        placeholders = ", ".join(f"'{u}'" for u in filtro_util)
-        where.append(f"utilizzo_bene IN ({placeholders})")
-    where_sql = " AND ".join(where)
+    where_sql = where_immobili_comune(
+        comune, provincia, regione, filtro_tipo, filtro_util
+    )
     return query_immobili(f"""
         SELECT latitudine AS lat, longitudine AS lon,
             id_bene, tipologia_bene, utilizzo_bene, vincoli,
@@ -136,14 +130,28 @@ def immobili_comune(
 
 
 @st.cache_data(ttl=3600, show_spinner=False)
-def kpi_comune(comune: str):
+def kpi_comune(
+    comune: str,
+    provincia: str | None = None,
+    regione: str | None = None,
+    filtro_tipo: tuple = (),
+    filtro_util: tuple = (),
+):
+    where_sql = where_immobili_comune(
+        comune,
+        provincia,
+        regione,
+        filtro_tipo,
+        filtro_util,
+        coordinate=False,
+    )
     return query_immobili(f"""
         SELECT COUNT(*) AS totale,
             COUNT(CASE WHEN utilizzo_bene = 'Non utilizzato' THEN 1 END) AS non_utilizzati,
             COUNT(CASE WHEN utilizzo_bene = 'Inutilizzabile' THEN 1 END) AS inutilizzabili,
             ROUND(SUM(COALESCE(superficie_riferimento_mq, 0)), 0) AS superficie,
             COUNT(CASE WHEN vincoli != 'Nessuno' AND vincoli IS NOT NULL THEN 1 END) AS vincolati
-        FROM clean_input WHERE comune_bene = '{comune}'
+        FROM clean_input WHERE {where_sql}
     """)
 
 
@@ -213,7 +221,8 @@ def fmt_mq(val):
     if val is None or val != val:
         return "-"
     if abs(val) >= 1e6:
-        return f"{val/1e6:.1f} M mq"
+        km2 = f"{val / 1e6:,.1f}".replace(",", "X").replace(".", ",").replace("X", ".")
+        return f"{km2} km²"
     if abs(val) >= 1e3:
-        return f"{val/1e3:.0f} k mq"
-    return f"{val:.0f} mq"
+        return f"{val / 1e3:,.0f}".replace(",", ".") + " k mq"
+    return f"{val:,.0f}".replace(",", ".") + " mq"

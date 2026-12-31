@@ -29,7 +29,7 @@ SELECT
     normalize_string("Numero Civico") AS numero_civico,
     normalize_string("Fonte Georeferenziazione") AS fonte_georef,
     normalize_string("Precisione Georeferenziazione") AS precisione_georef,
-    decode_flag("Immobile Geo-Ref.", 'Si') AS immobile_georef,
+    decode_flag("Immobile Geo-Ref.", 'Sì') AS immobile_georef,
     cast_double("Latitudine") AS latitudine,
     cast_double("Longitudine") AS longitudine,
     normalize_string("Identificativo catastale") AS identificativo_catastale,
@@ -49,6 +49,6 @@ SELECT
     normalize_string("Utilizzo del bene") AS utilizzo_bene,
     normalize_string("Finalità") AS finalita,
     normalize_string("Altra finalità") AS altra_finalita,
-    decode_flag("ui data interamente a terzi", 'Si') AS ui_data_interamente_terzi,
-    decode_flag("ui data parzialmente a terzi", 'Si') AS ui_data_parzialmente_terzi
+    decode_flag("ui data interamente a terzi", 'Sì') AS ui_data_interamente_terzi,
+    decode_flag("ui data parzialmente a terzi", 'Sì') AS ui_data_parzialmente_terzi
 FROM raw_input

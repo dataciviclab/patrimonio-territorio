@@ -73,7 +73,9 @@ if df_imm.empty:
 
 # ── KPI del comune ───────────────────────────────────────────────────────────
 
-kpi = kpi_comune(comune)
+kpi = kpi_comune(
+    comune, provincia, regione, tuple(filtro_tipo), tuple(filtro_util)
+)
 row = kpi.iloc[0]
 c1, c2, c3, c4, c5 = st.columns(5)
 c1.metric("Immobili totali", f"{int(row['totale']):,}".replace(",", "."))

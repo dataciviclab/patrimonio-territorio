@@ -127,8 +127,8 @@ def main():
             reader = csv.DictReader(io.StringIO(content), delimiter=";")
             for row in reader:
                 writer.writerow(row)
-                total_ok += 1
-            rows_this += 1
+                rows_this += 1
+            total_ok += 1
             total_rows += rows_this
             print(
                 f"[preprocess] {base_zip}: +{rows_this} righe (tot {total_rows})", file=sys.stderr

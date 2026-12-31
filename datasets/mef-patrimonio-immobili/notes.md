@@ -1,16 +1,42 @@
 # Note
 
 ## Volume dati
-2023: ~3.25M righe, 31 ZIP scaricati e mergiati. Il preprocess scarica incrementalmente (cache).
 
-## Encoding
-I CSV dentro gli ZIP sono latin-1. Il preprocess rileva e converte in utf-8.
+2023: 3.257.044 righe (31 ZIP scaricati e mergiati). Il preprocess scarica
+incrementale con cache in `datasets/mef-patrimonio-immobili/cache/` (ignorata
+da git); i 31 ZIP pesano ~92 MB.
 
-## Nomi file
-Alcuni nomi file contengono spazi (es. `EMILIA ROMAGNA`) e apostrofi (`VALLE D'AOSTA`). Il preprocess normalizza: spazi→trattini, apostrofi→underscore.
+## Encoding e nomi file
+
+I CSV dentro gli ZIP sono latin-1/utf-8: il preprocess prova utf-8-sig e
+ricade su latin-1. Alcuni nomi contengono spazi (es. `EMILIA ROMAGNA`) o
+apostrofi (`VALLE D'AOSTA`): normalizzati spazi→trattini,
+apostrofi→underscore.
 
 ## Anni
-2022 ha solo 12 file (dati comunali aggregati), 2023 ha 31 file (comuni per regione). Schema identico.
 
-## Primary key
-`id_bene` NON è univoco: 222.770 gruppi duplicati su 3.25M righe. Lo stesso immobile appare più volte con quote di proprietà diverse, detenzioni multiple, o Enti diversi che dichiarano lo stesso bene. Il dataset è **per record** (singola dichiarazione), non per bene. Deroga primary_key nel config.
+La config corrente copre solo il **2023**. Il 2022 ha 12 file (dati comunali
+aggregati) contro 31 e non è incluso; per aggiungerlo serve una config per
+anno dedicata.
+
+## Primary key e duplicati
+
+`id_bene` NON è univoco: 222.770 gruppi duplicati, 448.217 righe coinvolte e
+225.447 righe extra su 3.257.044 (3.031.597 `id_bene` distinti). Lo stesso
+immobile appare più volte con quote di proprietà, titoli o enti diversi. Il
+dataset è **record-level**, non per bene: deroga `primary_key` nel config.
+
+## Flag booleani
+
+I flag raw MEF sono stringhe `Sì`/`No`/vuoto (con accento). Il clean usa
+`decode_flag(..., 'Sì')` per `Immobile Geo-Ref.`, `ui data interamente a
+terzi`, `ui data parzialmente a terzi`: un precedente `'Si'` senza accento
+rendeva tutti i valori FALSE. Il test `tests/test_data_quality.py` protegge
+la decodifica.
+
+## Georeferenziazione e superficie
+
+- Latitudine/longitudine non nulle: 3.257.042 / 3.257.044 (2 righe null);
+  non usare l'affermazione "100% georeferenziati" in senso stretto.
+- `superficie_riferimento_mq` somma a 36.067,6 km² (36.067.617.288 mq); i
+  valori più grandi sono terreni (boschi, pascoli, aree agricole).

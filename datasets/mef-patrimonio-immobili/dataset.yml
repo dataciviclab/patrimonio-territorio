@@ -6,6 +6,7 @@ dataset:
   source_id: "mef_de"
   tags: [finanza-pubblica, mef, patrimonio, immobili, geolocalizzazione]
   category: finanza-pubblica
+  description: "Censimento MEF degli immobili pubblici italiani: ubicazione, utilizzo, vincoli, superficie e natura giuridica (record-level, 2023)."
   years: [2023]
   time_coverage: {start_year: 2023, end_year: 2023}
 
@@ -13,6 +14,8 @@ raw:
   output_policy: overwrite
   sources:
     - type: script
+      purpose: multi_source_union
+      reason: "31 ZIP MEF per regione/settore con encoding e nomi file eterogenei: merge in un CSV unico"
       args:
         command: "python preprocess.py {year} raw_immobili_{year}.csv"
         output: "raw_immobili_{year}.csv"
@@ -61,3 +64,6 @@ mart:
 
 validation:
   fail_on_error: true
+
+output:
+  artifacts: minimal
