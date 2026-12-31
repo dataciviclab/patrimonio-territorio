@@ -2,7 +2,7 @@
   "schema_version": 2,
   "repo": "patrimonio-territorio",
   "source_repo": "dataciviclab/patrimonio-territorio",
-  "updated_at": "2026-12-02",
+  "updated_at": "2026-12-31",
   "gcs": {
     "clean": "year",
     "prefix": "patrimonio_territorio/"
@@ -11,6 +11,7 @@
     {
       "slug": "mef_patrimonio_detenzioni",
       "name": "Mef Patrimonio Detenzioni",
+      "description": "Detenzioni a favore di terzi di immobili pubblici: tipo, canone, decorrenza/scadenza, soggetto ricevente e finalità (2023).",
       "source_id": "mef_de",
       "tags": [
         "finanza-pubblica",
@@ -164,10 +165,11 @@
         }
       ],
       "mart_refs": [
-        "mef_patrimonio_detenzioni__mart_tipo_detenzione"
+        "mef_patrimonio_detenzioni__mart_tipo_detenzione",
+        "mef_patrimonio_detenzioni__mart_finalita"
       ],
       "last_run": {
-        "at": "2026-12-02T01:12:58.042079+00:00",
+        "at": "2026-12-31T16:49:04.106100+00:00",
         "year": 2023,
         "status": "SUCCESS"
       }
@@ -175,6 +177,7 @@
     {
       "slug": "mef_patrimonio_enti",
       "name": "Mef Patrimonio Enti",
+      "description": "Anagrafe MEF degli enti pubblici e stato di adempimento al censimento immobiliare: obbligo, invio e numero di beni dichiarati (2023).",
       "source_id": "mef_de",
       "tags": [
         "finanza-pubblica",
@@ -298,7 +301,7 @@
         "mef_patrimonio_enti__mart_adempimento"
       ],
       "last_run": {
-        "at": "2026-12-02T01:13:35.619454+00:00",
+        "at": "2026-12-31T16:49:42.568469+00:00",
         "year": 2023,
         "status": "SUCCESS"
       }
@@ -306,6 +309,7 @@
     {
       "slug": "mef_patrimonio_immobili",
       "name": "Mef Patrimonio Immobili",
+      "description": "Censimento MEF degli immobili pubblici italiani: ubicazione, utilizzo, vincoli, superficie e natura giuridica (record-level, 2023).",
       "source_id": "mef_de",
       "tags": [
         "finanza-pubblica",
@@ -591,16 +595,31 @@
       ],
       "mart_refs": [
         "mef_patrimonio_immobili__mart_regioni",
-        "mef_patrimonio_immobili__mart_province"
+        "mef_patrimonio_immobili__mart_province",
+        "mef_patrimonio_immobili__mart_sintesi",
+        "mef_patrimonio_immobili__mart_utilizzo",
+        "mef_patrimonio_immobili__mart_tipologia",
+        "mef_patrimonio_immobili__mart_comuni"
       ],
       "last_run": {
-        "at": "2026-12-02T01:13:37.183431+00:00",
+        "at": "2026-12-31T16:49:43.683354+00:00",
         "year": 2023,
         "status": "SUCCESS"
       }
     }
   ],
   "marts": [
+    {
+      "slug": "mef_patrimonio_detenzioni__mart_finalita",
+      "dataset": "mef_patrimonio_detenzioni",
+      "table": "mart_finalita",
+      "layout": "year",
+      "year": 2023,
+      "primary_key": [
+        "anno",
+        "finalita"
+      ]
+    },
     {
       "slug": "mef_patrimonio_detenzioni__mart_tipo_detenzione",
       "dataset": "mef_patrimonio_detenzioni",
@@ -621,6 +640,19 @@
       "primary_key": [
         "anno",
         "regione"
+      ]
+    },
+    {
+      "slug": "mef_patrimonio_immobili__mart_comuni",
+      "dataset": "mef_patrimonio_immobili",
+      "table": "mart_comuni",
+      "layout": "year",
+      "year": 2023,
+      "primary_key": [
+        "anno",
+        "regione_bene",
+        "provincia_bene",
+        "comune_bene"
       ]
     },
     {
@@ -645,8 +677,55 @@
         "anno",
         "regione_bene"
       ]
+    },
+    {
+      "slug": "mef_patrimonio_immobili__mart_sintesi",
+      "dataset": "mef_patrimonio_immobili",
+      "table": "mart_sintesi",
+      "layout": "year",
+      "year": 2023,
+      "primary_key": [
+        "anno"
+      ]
+    },
+    {
+      "slug": "mef_patrimonio_immobili__mart_tipologia",
+      "dataset": "mef_patrimonio_immobili",
+      "table": "mart_tipologia",
+      "layout": "year",
+      "year": 2023,
+      "primary_key": [
+        "anno",
+        "tipologia_bene"
+      ]
+    },
+    {
+      "slug": "mef_patrimonio_immobili__mart_utilizzo",
+      "dataset": "mef_patrimonio_immobili",
+      "table": "mart_utilizzo",
+      "layout": "year",
+      "year": 2023,
+      "primary_key": [
+        "anno",
+        "stato"
+      ]
     }
   ],
-  "checks": [],
+  "checks": [
+    {
+      "id": "mef_patrimonio_detenzioni",
+      "status": "warn",
+      "detail": "clean.validate.primary_key assente: nessun controllo duplicati",
+      "action": "dichiarare la chiave naturale o motivare la deroga in notes.md",
+      "rule": "missing_primary_key"
+    },
+    {
+      "id": "mef_patrimonio_immobili",
+      "status": "warn",
+      "detail": "clean.validate.primary_key assente: nessun controllo duplicati",
+      "action": "dichiarare la chiave naturale o motivare la deroga in notes.md",
+      "rule": "missing_primary_key"
+    }
+  ],
   "codelists": []
 }
