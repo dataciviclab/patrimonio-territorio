@@ -10,3 +10,4 @@ SELECT
     COUNT(CASE WHEN vincoli != 'Nessuno' AND vincoli IS NOT NULL THEN 1 END) AS vincolati
 FROM clean_input
 GROUP BY anno, regione_bene, provincia_bene
+ORDER BY anno, regione_bene, provincia_bene

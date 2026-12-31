@@ -6,6 +6,7 @@ dataset:
   source_id: "mef_de"
   tags: [finanza-pubblica, mef, patrimonio, detenzioni, canoni]
   category: finanza-pubblica
+  description: "Detenzioni a favore di terzi di immobili pubblici: tipo, canone, decorrenza/scadenza, soggetto ricevente e finalità (2023)."
   years: [2023]
   time_coverage: {start_year: 2023, end_year: 2023}
 
@@ -13,6 +14,8 @@ raw:
   output_policy: overwrite
   sources:
     - type: script
+      purpose: multi_source_union
+      reason: "31 ZIP MEF di detenzioni con encoding e nomi file eterogenei: merge in un CSV unico"
       args:
         command: "python preprocess.py {year} raw_detenzioni_{year}.csv"
         output: "raw_detenzioni_{year}.csv"
@@ -44,13 +47,23 @@ mart:
   tables:
     - name: "mart_tipo_detenzione"
       sql: "sql/mart_tipo_detenzione.sql"
-  required_tables: [mart_tipo_detenzione]
+    - name: "mart_finalita"
+      sql: "sql/mart_finalita.sql"
+  required_tables: [mart_tipo_detenzione, mart_finalita]
   validate:
     table_rules:
       mart_tipo_detenzione:
         required_columns: [anno, tipo_detenzione_terzi, n, canone_totale]
         primary_key: [anno, tipo_detenzione_terzi]
         min_rows: 3
+      mart_finalita:
+        required_columns: [anno, finalita, n, canone_totale]
+        primary_key: [anno, finalita]
+        not_null: [anno, finalita, n, canone_totale]
+        min_rows: 5
 
 validation:
   fail_on_error: true
+
+output:
+  artifacts: minimal

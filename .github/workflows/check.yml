@@ -1,28 +1,43 @@
 name: check
 
 on:
+  push:
+    branches: [main]
   pull_request:
     paths:
       - "datasets/**"
+      - "compose/**"
+      - "support/**"
+      - "dashboard/**"
+      - "tests/**"
+      - "docs/**"
       - "**/*.py"
       - "**/*.yml"
+      - "**/*.yaml"
       - "**/*.sql"
       - "**/Makefile"
+      - "pyproject.toml"
 
 jobs:
-  lint:
+  # Lint + test (sempre, anche per PR solo dashboard/docs/test).
+  test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: dataciviclab/.github/actions/python-setup@main
-      - run: pip install ruff
-      - run: ruff check .
-
-  validate-config:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dataciviclab/.github/actions/python-setup@main
         with:
-          install-extras: "dev,pipeline"
-      - run: make check
+          install-extras: "dev,pipeline,dashboard"
+        timeout-minutes: 8
+      - uses: dataciviclab/.github/actions/python-ci@main
+        with:
+          lint_paths: "."
+          mypy_paths: ""
+          test_dir: "tests dashboard/tests"
+          pytest_args: "-v --tb=short"
+
+  # Preflight dei dataset.yml: contratto + sintassi SQL (e raggiungibilità fonti).
+  validate-config:
+    uses: dataciviclab/.github/.github/workflows/dataset-config-check-reusable.yml@main
+    with:
+      globs: "support datasets compose"
+      years: "from-config"

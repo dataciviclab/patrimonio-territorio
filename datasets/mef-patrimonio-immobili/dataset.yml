@@ -6,6 +6,7 @@ dataset:
   source_id: "mef_de"
   tags: [finanza-pubblica, mef, patrimonio, immobili, geolocalizzazione]
   category: finanza-pubblica
+  description: "Censimento MEF degli immobili pubblici italiani: ubicazione, utilizzo, vincoli, superficie e natura giuridica (record-level, 2023)."
   years: [2023]
   time_coverage: {start_year: 2023, end_year: 2023}
 
@@ -13,6 +14,8 @@ raw:
   output_policy: overwrite
   sources:
     - type: script
+      purpose: multi_source_union
+      reason: "31 ZIP MEF per regione/settore con encoding e nomi file eterogenei: merge in un CSV unico"
       args:
         command: "python preprocess.py {year} raw_immobili_{year}.csv"
         output: "raw_immobili_{year}.csv"
@@ -47,7 +50,15 @@ mart:
       sql: "sql/mart_regioni.sql"
     - name: "mart_province"
       sql: "sql/mart_province.sql"
-  required_tables: [mart_regioni, mart_province]
+    - name: "mart_sintesi"
+      sql: "sql/mart_sintesi.sql"
+    - name: "mart_utilizzo"
+      sql: "sql/mart_utilizzo.sql"
+    - name: "mart_tipologia"
+      sql: "sql/mart_tipologia.sql"
+    - name: "mart_comuni"
+      sql: "sql/mart_comuni.sql"
+  required_tables: [mart_regioni, mart_province, mart_sintesi, mart_utilizzo, mart_tipologia, mart_comuni]
   validate:
     table_rules:
       mart_regioni:
@@ -58,6 +69,29 @@ mart:
         required_columns: [anno, regione_bene, provincia_bene, totale]
         primary_key: [anno, regione_bene, provincia_bene]
         min_rows: 50
+      mart_sintesi:
+        required_columns: [anno, totale, non_utilizzati, inutilizzabili, utilizzati, superficie_totale_mq]
+        primary_key: [anno]
+        not_null: [anno, totale, non_utilizzati, inutilizzabili, utilizzati, superficie_totale_mq]
+        min_rows: 1
+      mart_utilizzo:
+        required_columns: [anno, stato, n]
+        primary_key: [anno, stato]
+        not_null: [anno, stato, n]
+        min_rows: 4
+      mart_tipologia:
+        required_columns: [anno, tipologia_bene, n]
+        primary_key: [anno, tipologia_bene]
+        not_null: [anno, tipologia_bene, n]
+        min_rows: 20
+      mart_comuni:
+        required_columns: [anno, regione_bene, provincia_bene, comune_bene, lat, lon, totale, non_utilizzati, pct_inutilizzati, superficie_totale_mq, vincolati, tipologia_top]
+        primary_key: [anno, regione_bene, provincia_bene, comune_bene]
+        not_null: [anno, regione_bene, provincia_bene, comune_bene, lat, lon, totale, non_utilizzati, pct_inutilizzati]
+        min_rows: 5000
 
 validation:
   fail_on_error: true
+
+output:
+  artifacts: minimal

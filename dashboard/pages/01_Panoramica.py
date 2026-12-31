@@ -17,7 +17,7 @@ from sources import (
 st.title("🏛️ Patrimonio Pubblico Italia")
 st.markdown(
     "Il censimento immobiliare delle PA italiane: **3,25 milioni di beni**, "
-    "100% georeferenziati. Quanto è utilizzato, quanto è abbandonato?"
+    "quasi tutti georeferenziati. Quanto è utilizzato, quanto è abbandonato?"
 )
 
 # ── KPI ──────────────────────────────────────────────────────────────────────
@@ -33,7 +33,7 @@ row = df_kpi.iloc[0]
 totale = int(row["totale"])
 non_util = int(row["non_utilizzati"])
 util = int(row["utilizzati"])
-sup_tot = float(row["superficie_totale"])
+sup_tot = float(row["superficie_totale_mq"])
 
 det_n = int(df_det.iloc[0]["totale"]) if df_det is not None and not df_det.empty else 0
 det_canoni = (

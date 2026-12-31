@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """
 Patrimonio Pubblico Italia · Dashboard Streamlit
-Mappa del patrimonio immobiliare pubblico italiano: 3,2 milioni di immobili, 100% georeferenziati.
+Mappa del patrimonio immobiliare pubblico italiano: 3,25 milioni di
+immobili, quasi tutti georeferenziati.
 """
 
 import streamlit as st

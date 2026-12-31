@@ -10,3 +10,4 @@ SELECT
     COUNT(CASE WHEN NOT soggetto_ricevente_pa THEN 1 END) AS riceventi_non_pa
 FROM clean_input
 GROUP BY anno, tipo_detenzione_terzi
+ORDER BY anno, tipo_detenzione_terzi

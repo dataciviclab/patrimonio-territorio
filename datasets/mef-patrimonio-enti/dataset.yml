@@ -6,6 +6,7 @@ dataset:
   source_id: "mef_de"
   tags: [finanza-pubblica, mef, patrimonio, enti, adempimento]
   category: finanza-pubblica
+  description: "Anagrafe MEF degli enti pubblici e stato di adempimento al censimento immobiliare: obbligo, invio e numero di beni dichiarati (2023)."
   years: [2023]
   time_coverage: {start_year: 2023, end_year: 2023}
 
@@ -50,3 +51,6 @@ mart:
 
 validation:
   fail_on_error: true
+
+output:
+  artifacts: minimal
