@@ -123,6 +123,30 @@ def test_mart_comuni_separa_omonimi_e_media_coordinate() -> None:
 
 @pytest.mark.contract
 @pytest.mark.regression
+def test_mart_comuni_tie_break_tipologia_deterministico() -> None:
+    columns = [
+        "anno",
+        "regione_bene",
+        "provincia_bene",
+        "comune_bene",
+        "latitudine",
+        "longitudine",
+        "utilizzo_bene",
+        "superficie_riferimento_mq",
+        "vincoli",
+        "tipologia_bene",
+    ]
+    values = (
+        "(2023,'PIEMONTE','ASTI','Calliano',45.0,8.0,'Non utilizzato',10.0,'Nessuno','Ufficio'),"
+        "(2023,'PIEMONTE','ASTI','Calliano',45.1,8.1,'Non utilizzato',10.0,'Nessuno','Abitazione')"
+    )
+    rows = run_sql(IMMOBILI_SQL / "mart_comuni.sql", columns, values)
+    assert len(rows) == 1
+    assert rows[0]["tipologia_top"] == "Abitazione"
+
+
+@pytest.mark.contract
+@pytest.mark.regression
 def test_mart_finalita_coalesce_null_e_canoni() -> None:
     rows = run_sql(
         DETENZIONI_SQL / "mart_finalita.sql",

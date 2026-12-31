@@ -11,3 +11,4 @@ SELECT
     SUM(COALESCE(num_beni_detenzione, 0)) AS totale_beni_detenzione
 FROM clean_input
 GROUP BY anno, regione
+ORDER BY anno, regione
