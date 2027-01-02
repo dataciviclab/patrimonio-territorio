@@ -96,3 +96,12 @@
   `distribuzione_natura`, `where_mappa_comuni`; dashboard testata su MART
   sintetici e su out locale; `mart_adempimento` resta disponibile ma non usato
   da una pagina.
+
+## D-010 — lab-connectors da main per la dashboard (2027-01-02)
+
+- decisione: `dashboard/requirements.txt` e l'extra `dashboard` installano
+  `lab-connectors[duckdb]` da GitHub `main`, non più `~=0.22.0` da PyPI.
+- motivo: uniformare temporaneamente tutte le dashboard Streamlit del Lab.
+- impatto: sostituisce la parte di D-008 sulla dipendenza della dashboard; la
+  pipeline non cambia. È una scelta transitoria, non la regola per le altre
+  dipendenze.
